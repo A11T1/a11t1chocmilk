@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>yourname — Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#050505; --text:#f3f0ea; --muted:#a39e94; --gold:#e6b422;
+  --glass:rgba(40,38,35,.72); --glass2:rgba(255,255,255,.05); --line:rgba(255,255,255,.12);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);z-index:0;pointer-events:none}
+.o1{width:420px;height:420px;left:-120px;top:-120px;background:rgba(190,160,20,.28)}
+.o2{width:380px;height:380px;right:18%;top:48%;background:rgba(150,40,50,.14)}
+.o3{width:420px;height:420px;right:-140px;bottom:-140px;background:rgba(220,120,20,.26)}
+#fallback{position:fixed;inset:-6%;z-index:0;will-change:transform;pointer-events:none}
+body.vid #fallback{display:none}
+#bg{position:fixed;inset:-6%;z-index:0;will-change:transform;pointer-events:none}
+#bg video{width:100%;height:100%;object-fit:cover;display:block}
+main{position:relative;z-index:1;width:100%;max-width:440px;margin:0 auto;padding:32px 16px 48px}
+.panel{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.avatar{width:62px;height:62px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:26px;font-weight:700;color:#1a1306;
+  background:linear-gradient(135deg,#f3d36b,#c98a14);box-shadow:0 0 0 3px #1c1a16,0 0 0 5px var(--gold),0 6px 20px rgba(230,180,34,.35)}
+h1{margin:0 0 14px;text-align:center;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.35);border-radius:999px;padding:3px;margin-bottom:14px;position:relative}
+.tabs button{position:relative;z-index:1;background:none;border:0;color:var(--text);font:600 12px Inter,system-ui,sans-serif;padding:9px 0;cursor:pointer;border-radius:999px;transition:color .2s}
+.tabs i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:linear-gradient(180deg,#4a4844,#2f2d2a);border:1px solid var(--line);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.tabs[data-v="friends"] i{transform:translateX(100%)}
+.view{display:none;animation:in .35s ease}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.box{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:transform .2s,border-color .2s}
+.box:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.25)}
+.box small{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+.box b{font-size:20px;font-weight:600}
+.box p{margin:0;font-size:12.5px;color:#cfcac0}
+h2{margin:6px 0 8px 4px;font-size:11px;font-weight:500;color:var(--muted)}
+.list{background:var(--glass2);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.f{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:12.5px;font-weight:500}
+.f+.f{border-top:1px solid var(--line)}
+.f:hover{background:rgba(255,255,255,.04)}
+.fav{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#14110c;background:var(--c)}
+.f span.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:10px;font-weight:600;padding:3px 9px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#cfcac0}
+.tag.b{background:rgba(230,180,34,.22);border-color:rgba(230,180,34,.5);color:#f0cf6a}
+.player{margin-top:12px;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"art meta ctl" "bar bar bar";gap:6px 12px;align-items:center}
+.art{grid-area:art;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:18px;color:#3b2200;background:linear-gradient(135deg,#ffd23f,#f58a1f)}
+.meta{grid-area:meta;min-width:0}
+.meta b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{font-size:11px;color:var(--muted)}
+.ctl{grid-area:ctl;display:flex;align-items:center;gap:8px}
+.ctl button{background:none;border:0;color:var(--text);cursor:pointer;font-size:13px;padding:4px;opacity:.85}
+.ctl button:hover{opacity:1}
+.ctl .pp{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid var(--line);font-size:13px;opacity:1}
+.bar{grid-area:bar;display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:4px}
+.track{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.14);position:relative;cursor:pointer}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#f3f0ea;width:0}
+.track i::after{content:"";position:absolute;right:-4px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#fff}
+@media(prefers-reduced-motion:reduce){.view{animation:none}.tabs i{transition:none}}
+</style>
+</head>
+<body>
+<div id="fallback"><canvas id="sky"></canvas><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<div id="bg"><video id="bgv" autoplay muted loop playsinline preload="auto" src="bg.mp4"></video></div>
+
+<main>
+  <div class="panel">
+    <div class="avatar" id="avatar"></div>
+    <h1 id="name"></h1>
+    <div class="tabs" id="tabs" data-v="home">
+      <i></i>
+      <button data-v="home">Home</button>
+      <button data-v="friends">Friends</button>
+    </div>
+
+    <section class="view on" id="home">
+      <div class="row2">
+        <div class="box"><small>Age</small><b id="age"></b></div>
+        <div class="box"><small>Birthday</small><b id="bday"></b></div>
+      </div>
+      <div class="box"><small>About me</small><p id="about"></p></div>
+    </section>
+
+    <section class="view" id="friends">
+      <h2>Best friends</h2><div class="list" id="best"></div>
+      <h2>Friends</h2><div class="list" id="fr" style="margin-bottom:0"></div>
+    </section>
+  </div>
+
+  <div class="panel player">
+    <div class="art">♫</div>
+    <div class="meta"><b id="song"></b><span id="artist"></span></div>
+    <div class="ctl"><button id="prev" aria-label="Previous">⏮</button><button class="pp" id="pp" aria-label="Play or pause">▶</button><button id="next" aria-label="Next">⏭</button></div>
+    <div class="bar"><span id="cur">0:00</span><div class="track" id="track"><i id="prog"></i></div><span id="dur">0:00</span></div>
+  </div>
+</main>
+
+<script>
+// ✏️ EDIT THIS — everything on the page comes from here
+const PROFILE = {
+  name: "yourname",
+  age: 14,
+  birthday: "01/01",
+  about: "write something about yourself here",
+  bestFriends: ["friend_one", "friend_two", "friend_three", "friend_four"],
+  friends: ["friend_five", "friend_six", "friend_seven"],
+  tracks: [
+    { title: "Song Title", artist: "artist name", seconds: 122 },
+    { title: "Another Song", artist: "another artist", seconds: 180 }
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const hues = ["#e6b422","#e0705a","#7fb069","#6aa6c9","#b58ad6","#e8956a"];
+const mm = s => Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+document.title = PROFILE.name + " — Profile";
+$("name").textContent = PROFILE.name;
+$("avatar").textContent = PROFILE.name.charAt(0).toLowerCase();
+$("age").textContent = PROFILE.age;
+$("bday").textContent = PROFILE.birthday;
+$("about").textContent = PROFILE.about;
+
+function fill(id, list, label, cls, off){
+  const box = $(id);
+  list.forEach((n,i)=>{
+    const r = document.createElement("div"); r.className = "f";
+    const a = document.createElement("div"); a.className = "fav"; a.style.setProperty("--c", hues[(i+off)%hues.length]); a.textContent = n.charAt(0).toLowerCase();
+    const s = document.createElement("span"); s.className = "n"; s.textContent = n;
+    const t = document.createElement("span"); t.className = "tag " + cls; t.textContent = label;
+    r.append(a,s,t); box.append(r);
+  });
+}
+fill("best", PROFILE.bestFriends, "Best friend", "b", 0);
+fill("fr", PROFILE.friends, "Friend", "", 3);
+
+// Tabs (hash: #home / #friends)
+function show(v){
+  $("tabs").dataset.v = v;
+  ["home","friends"].forEach(x => $(x).classList.toggle("on", x===v));
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if(b) location.hash = b.dataset.v; });
+function route(){ show(location.hash === "#friends" ? "friends" : "home"); }
+addEventListener("hashchange", route); route();
+
+// Music player (visual only — no audio file is attached)
+let ti = 0, t = 0, timer = null;
+const T = () => PROFILE.tracks[ti];
+function load(){
+  t = 0; $("song").textContent = T().title; $("artist").textContent = T().artist;
+  $("dur").textContent = mm(T().seconds); draw();
+}
+function draw(){ $("cur").textContent = mm(t); $("prog").style.width = (t / T().seconds * 100) + "%"; }
+function toggle(){
+  if(timer){ clearInterval(timer); timer = null; $("pp").textContent = "▶"; return; }
+  $("pp").textContent = "❚❚";
+  timer = setInterval(()=>{ t += 0.25; if(t >= T().seconds) step(1); draw(); }, 250);
+}
+function step(d){ ti = (ti + d + PROFILE.tracks.length) % PROFILE.tracks.length; load(); }
+$("pp").onclick = toggle; $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+$("track").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); t = (e.clientX - r.left) / r.width * T().seconds; draw(); };
+load();
+
+// Starfield with twinkle + shooting stars
+const cv = $("sky"), cx = cv.getContext("2d");
+let W, H, stars = [], shots = [];
+function size(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0);
+  stars = Array.from({length: Math.round(W*H/7000)}, () => ({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.2+.3, p:Math.random()*6.28, s:Math.random()*.02+.005}));
+}
+addEventListener("resize", size); size();
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function frame(){
+  if(document.body.classList.contains("vid")){requestAnimationFrame(frame);return;}
+  cx.clearRect(0,0,W,H);
+  for(const s of stars){
+    s.p += s.s;
+    cx.globalAlpha = still ? .6 : .35 + .5*Math.abs(Math.sin(s.p));
+    cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fill();
+  }
+  if(!still && Math.random() < .004) shots.push({x:Math.random()*W, y:Math.random()*H*.5, vx:7+Math.random()*4, vy:2+Math.random()*2, l:1});
+  shots = shots.filter(h => h.l > 0);
+  for(const h of shots){
+    cx.globalAlpha = h.l; cx.strokeStyle = "#fff"; cx.lineWidth = 1.2;
+    cx.beginPath(); cx.moveTo(h.x, h.y); cx.lineTo(h.x - h.vx*5, h.y - h.vy*5); cx.stroke();
+    h.x += h.vx; h.y += h.vy; h.l -= .018;
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+
+// Animated background that drifts toward the mouse
+const bgv = $("bgv"), bgBox = $("bg"), fbBox = $("fallback");
+bgv.addEventListener("playing", () => document.body.classList.add("vid"));
+bgv.play().catch(()=>{});
+if(still) bgv.pause();
+let mx = 0, my = 0, gx = 0, gy = 0;
+addEventListener("pointermove", e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; });
+document.addEventListener("mouseleave", () => { mx = 0; my = 0; });
+if(!still) (function drift(){
+  gx += (mx - gx) * .06; gy += (my - gy) * .06;
+  const tr = `translate3d(${(gx*innerWidth*.04).toFixed(1)}px,${(gy*innerHeight*.04).toFixed(1)}px,0)`;
+  bgBox.style.transform = tr; fbBox.style.transform = tr;
+  requestAnimationFrame(drift);
+})();
+</script>
+</body>
+</html>
