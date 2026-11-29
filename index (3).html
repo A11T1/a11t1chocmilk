@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030618">
+<title>A11T1 — Profile</title>
+<style>
+@font-face{font-family:"VCR OSD Mono";font-weight:400;font-style:normal;font-display:swap;src:url(vcr.woff) format("woff")}
+
+:root{
+  color-scheme:dark;
+  --bg:#030618; --face:#c3c3d6; --lo:#7a7a94; --ink:#0b0d22; --navy:#0b1450; --acc:#565A94; --field:#f1f1fa;
+  --raised:inset -1px -1px #0a0a14,inset 1px 1px #fff,inset -2px -2px #7a7a94,inset 2px 2px #e4e4f0;
+  --sunk:inset 1px 1px #7a7a94,inset -1px -1px #fff,inset 2px 2px #0a0a14,inset -2px -2px #e4e4f0;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+::selection{background:var(--navy);color:#fff}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"VCR OSD Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.35;overflow-x:hidden}
+main{position:relative;z-index:1;width:100%;max-width:440px;margin:0 auto;padding:28px 14px 44px;display:grid;gap:16px}
+.win{background:var(--face);padding:4px;box-shadow:var(--raised),5px 5px 0 rgba(0,0,0,.45)}
+.title{display:flex;align-items:center;gap:3px;padding:3px 3px 3px 6px;background:linear-gradient(90deg,var(--navy),var(--acc));color:#fff;font-weight:700;font-size:13px}
+.title span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap{width:16px;height:14px;display:grid;place-items:center;background:var(--face);color:var(--ink);font-size:10px;line-height:1;box-shadow:var(--raised)}
+.body{padding:8px 4px 4px}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.avatar{flex:none;width:76px;height:76px;padding:3px;background:var(--face);box-shadow:var(--sunk)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+h1{margin:0;font-size:26px;line-height:1.1;word-break:break-word}
+.tabs{display:flex;gap:2px;padding-left:4px;position:relative;z-index:1;margin-bottom:-2px}
+.tabs button{position:relative;top:2px;font:700 13px "VCR OSD Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#3b3e6b;background:var(--face);border:0;border-radius:3px 3px 0 0;padding:5px 14px 4px;cursor:pointer;
+  box-shadow:inset 1px 1px #fff,inset -1px 0 #0a0a14,inset -2px 0 #7a7a94,inset 2px 2px #e4e4f0}
+.tabs[data-v="home"] button[data-v="home"],.tabs[data-v="friends"] button[data-v="friends"],.tabs[data-v="links"] button[data-v="links"]{top:0;z-index:2;color:var(--ink);padding-bottom:6px}
+.sheet{position:relative;background:var(--face);padding:12px 10px 10px;box-shadow:var(--raised)}
+.view{display:none}.view.on{display:block}
+fieldset{min-width:0;margin:0 0 12px;padding:6px 10px 10px;border:1px solid var(--lo);box-shadow:1px 1px 0 #fff,inset 1px 1px 0 #fff}
+legend{padding:0 4px;font-weight:700;font-size:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 fieldset{margin:0}
+.val{background:var(--field);box-shadow:var(--sunk);padding:6px 8px;font-size:14px;min-height:30px;word-break:break-word}
+.val.big{font-size:18px;font-weight:700}
+#home fieldset:last-child,#friends fieldset:last-child,#links fieldset:last-child{margin-bottom:0}
+.list{background:var(--field);box-shadow:var(--sunk);padding:2px}
+.f{display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:13px}
+.f:hover{background:var(--navy);color:#fff}
+.fav{flex:none;width:16px;height:16px;display:grid;place-items:center;background:var(--c);color:#07030f;font-size:10px;font-weight:700;box-shadow:inset 1px 1px rgba(255,255,255,.55),inset -1px -1px rgba(0,0,0,.45)}
+.f span.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ico{flex:none;height:18px;min-width:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;background:var(--face);color:var(--ink);text-decoration:none;font:700 11px "VCR OSD Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;box-shadow:var(--raised);cursor:pointer}
+.lk{display:flex;align-items:center;gap:10px;padding:5px 6px;font-size:13px;color:inherit;text-decoration:none;cursor:pointer}
+.lk:hover{background:var(--navy);color:#fff}
+.lk .li{flex:none;width:26px;height:26px;display:grid;place-items:center;background:var(--face);color:var(--ink);box-shadow:var(--raised)}
+.lk .li svg{width:16px;height:16px;display:block;shape-rendering:crispEdges}
+.lk .li img{width:20px;height:20px;display:block}
+.lk .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk.off{opacity:.45;cursor:default}.lk.off:hover{background:none;color:inherit}
+.ico:active{box-shadow:var(--sunk)}
+.note a{color:var(--navy);text-decoration:underline;word-break:break-all}
+.note{white-space:pre-line;margin:0 6px 4px 30px;padding:4px 8px;background:var(--face);box-shadow:var(--raised);font-size:12px;word-break:break-word}.note[hidden]{display:none}
+.ico.off{opacity:.45;cursor:default}.ico.off:active{box-shadow:var(--raised)}
+.ico svg{width:12px;height:12px;display:block;shape-rendering:crispEdges}
+.tag{font-size:11px;padding:1px 6px;background:var(--face);color:var(--ink);box-shadow:var(--raised)}
+.tag.b{background:var(--acc);color:#fff}
+.status{display:flex;margin-top:8px}
+.status span{flex:1;padding:2px 8px;font-size:11px;box-shadow:inset 1px 1px #7a7a94,inset -1px -1px #fff}
+.deck{display:flex;gap:8px;align-items:stretch}
+.art{flex:none;width:58px;height:58px;padding:2px;background:var(--face);box-shadow:var(--sunk)}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.lcd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:5px 8px;background:#04050f;box-shadow:var(--sunk);color:#a9aeff;text-shadow:0 0 6px rgba(120,130,255,.55)}
+.lcd b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd #artist{font-size:12px;color:#7f84d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{display:flex;justify-content:space-between;font-size:12px}
+.track{position:relative;height:16px;margin:10px 0 0;background:var(--field);box-shadow:var(--sunk);cursor:pointer}
+.track i{position:absolute;left:2px;top:2px;bottom:2px;width:0;max-width:calc(100% - 4px);background:repeating-linear-gradient(90deg,var(--acc) 0 6px,#7a7eb8 6px 8px)}
+.ctl{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.ctl button{min-width:58px;height:28px;padding:0 10px;border:0;background:var(--face);color:var(--ink);font:700 13px "VCR OSD Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;cursor:pointer;box-shadow:var(--raised)}
+.ctl button:active{box-shadow:var(--sunk);padding-top:2px}
+.ctl #pp{min-width:72px}
+#bg{position:fixed;inset:-6%;z-index:0;pointer-events:none;will-change:transform;background:#030618 url("bg.jpg") center/cover no-repeat}
+#tint{position:fixed;inset:0;z-index:0;pointer-events:none;background:#2b45a0;mix-blend-mode:multiply}
+#shade{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(2,5,20,.35),rgba(2,5,20,.35)),radial-gradient(ellipse at center,rgba(2,5,20,0) 35%,rgba(2,5,20,.7) 100%)}
+#grain{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.themebtn{flex:none;margin-left:auto;align-self:flex-start;width:34px;height:34px;padding:0;border:0;display:grid;place-items:center;background:var(--face);color:var(--ink);cursor:pointer;box-shadow:var(--raised)}
+.themebtn:active{box-shadow:var(--sunk);padding-top:2px}
+.themebtn:focus-visible{outline:2px dotted var(--navy);outline-offset:2px}
+.themebtn svg{width:20px;height:20px;display:block;shape-rendering:crispEdges}
+/* Dark mode: the light/grey UI surfaces flip to dark grey / black (background photo stays as is) */
+:root[data-theme="dark"]{color-scheme:dark;--face:#1b1b21;--lo:#4a4a5a;--ink:#e6e6f2;--field:#08080c;
+  --raised:inset -1px -1px #000,inset 1px 1px #50505e,inset -2px -2px #0b0b10,inset 2px 2px #34343f;
+  --sunk:inset 1px 1px #0b0b10,inset -1px -1px #50505e,inset 2px 2px #000,inset -2px -2px #2b2b34}
+:root[data-theme="dark"] .tabs button{color:#9a9ee0}
+:root[data-theme="dark"] .tabs[data-v="home"] button[data-v="home"],:root[data-theme="dark"] .tabs[data-v="friends"] button[data-v="friends"],:root[data-theme="dark"] .tabs[data-v="links"] button[data-v="links"]{color:var(--ink)}
+:root[data-theme="dark"] fieldset{box-shadow:1px 1px 0 #2b2b34,inset 1px 1px 0 #2b2b34}
+:root[data-theme="dark"] .status span{box-shadow:inset 1px 1px #0b0b10,inset -1px -1px #50505e}
+:root[data-theme="dark"] .tabs button{box-shadow:inset 1px 1px #50505e,inset -1px 0 #000,inset -2px 0 #0b0b10,inset 2px 2px #34343f}
+:root[data-theme="dark"] .note a{color:#9aa2ff}
+
+/* ===== VHS / VCR boot screen ===== */
+#boot{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;cursor:pointer;
+  font-family:"VCR OSD Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#fff;transition:opacity .6s ease}
+#boot.out{opacity:0;pointer-events:none}
+#boot .blue{position:absolute;inset:0;opacity:0;animation:vhson .01s linear 1s forwards;
+  background:radial-gradient(ellipse at center,#2438e6 0%,#1a28c4 55%,#101a8f 100%)}
+#boot canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:1;
+  animation:vhsstatic .01s linear .95s forwards}
+#boot.ending .blue,#boot.ending .frame,#boot.ending .name,#boot.ending .osd{opacity:0!important;animation:none}
+#boot.ending canvas{opacity:1!important;animation:none}
+#boot .frame{position:absolute;left:50%;top:44%;width:min(50vw,190px);aspect-ratio:1;transform:translate(-50%,-50%);
+  padding:4px;background:#e9e9ff;opacity:0;animation:vhson .01s linear 1.7s forwards,vhsjit 1.3s steps(1) 1.7s infinite;
+  box-shadow:0 0 0 2px #0a1070;filter:contrast(1.1) saturate(1.25) drop-shadow(3px 0 0 rgba(255,40,80,.6)) drop-shadow(-3px 0 0 rgba(0,210,255,.6))}
+#boot .frame img{width:100%;height:100%;object-fit:cover;display:block}
+#boot .name{position:absolute;left:0;right:0;top:calc(44% + min(25vw,95px) + 26px);margin:0;text-align:center;padding:0 14px;
+  font-size:clamp(18px,6vw,30px);line-height:1.15;opacity:0;animation:vhson .01s linear 2.3s forwards,vhsjit 1.3s steps(1) 2.3s infinite;
+  text-shadow:2px 0 rgba(255,40,80,.8),-2px 0 rgba(0,210,255,.8),0 3px 0 rgba(0,0,40,.6)}
+#boot .osd{position:absolute;font-size:clamp(20px,5.4vw,28px);letter-spacing:.04em;opacity:0;
+  text-shadow:2px 2px 0 rgba(0,0,40,.75);animation:vhson .01s linear 1.15s forwards}
+#boot .play{left:6%;top:calc(8% + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;animation:vhson .01s linear 1.15s forwards,vhsoff .01s linear 4.2s forwards}
+#boot .tri{width:0;height:0;border-left:.8em solid #fff;border-top:.5em solid transparent;border-bottom:.5em solid transparent;filter:drop-shadow(2px 2px 0 rgba(0,0,40,.75))}
+#boot .sp{right:6%;top:calc(8% + env(safe-area-inset-top,0px))}
+#boot .date{left:6%;bottom:calc(8% + env(safe-area-inset-bottom,0px));line-height:1.25;font-size:clamp(16px,4.4vw,22px)}
+#boot .scan{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+#boot .band{position:absolute;left:0;right:0;height:16%;top:-20%;pointer-events:none;opacity:.55;mix-blend-mode:screen;
+  background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.28) 45%,rgba(255,255,255,.1) 55%,rgba(255,255,255,0));
+  animation:vhsband 2.8s linear 1.2s infinite}
+@keyframes vhson{to{opacity:1}}
+@keyframes vhsoff{to{opacity:0}}
+@keyframes vhsstatic{to{opacity:.13}}
+@keyframes vhsband{from{top:-20%}to{top:110%}}
+@keyframes vhsjit{0%{margin-left:0}12%{margin-left:-4px}14%{margin-left:0}58%{margin-left:5px}60%{margin-left:0}86%{margin-left:-2px}88%{margin-left:0}}
+@media (prefers-reduced-motion: reduce){
+  #boot .blue,#boot .frame,#boot .name,#boot .osd{animation:none;opacity:1}
+  #boot .play{opacity:1}#boot canvas{animation:none;opacity:.1}#boot .band{display:none}
+}
+
+/* ===== Extra tabs: Favorites + Visitors ===== */
+.tabs button{padding-left:9px;padding-right:9px}
+.tabs[data-v="faves"] button[data-v="faves"],.tabs[data-v="visits"] button[data-v="visits"]{top:0;z-index:2;color:var(--ink);padding-bottom:6px}
+:root[data-theme="dark"] .tabs[data-v="faves"] button[data-v="faves"],:root[data-theme="dark"] .tabs[data-v="visits"] button[data-v="visits"]{color:var(--ink)}
+#faves fieldset:last-child,#visits fieldset:last-child{margin-bottom:0}
+#visits .row2{margin-top:12px}
+.f.ph{opacity:.55;font-style:italic;cursor:default}.f.ph:hover{background:none;color:inherit}
+.odo{display:flex;gap:4px;justify-content:center;padding:12px 8px;background:#04050f;box-shadow:var(--sunk)}
+.odo b{width:30px;height:46px;display:grid;place-items:center;font-size:32px;font-weight:400;color:#a9aeff;
+  text-shadow:0 0 8px rgba(120,130,255,.7);background:linear-gradient(#0c0f2a,#04050f 50%,#0c0f2a);box-shadow:inset 0 0 0 1px #1a1d4a}
+.odocap{text-align:center;font-size:12px;margin-top:8px}
+.status .rbtn{flex:none;margin-left:6px;padding:2px 10px;border:0;background:var(--face);color:var(--ink);
+  font:700 11px "VCR OSD Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;cursor:pointer;box-shadow:var(--raised)}
+.status .rbtn:active{box-shadow:var(--sunk);padding-top:3px}
+.status .rbtn:focus-visible{outline:2px dotted var(--navy);outline-offset:2px}
+
+/* ===== Marquee, window buttons, dialogs, gallery, BSOD ===== */
+main{padding-top:52px}
+#marquee{position:fixed;top:0;left:0;right:0;z-index:5;overflow:hidden;padding-top:env(safe-area-inset-top,0px);
+  background:linear-gradient(90deg,var(--navy),var(--acc));color:#fff;font:700 13px "VCR OSD Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  text-shadow:1px 1px 0 #000;box-shadow:0 2px 0 #000}
+#marquee .mq{display:flex;width:max-content;animation:mqmove 30s linear infinite}
+#marquee:hover .mq{animation-play-state:paused}
+#marquee .g{display:flex;flex:none}
+#marquee .g span{padding:0 28px;line-height:24px;white-space:nowrap}
+@keyframes mqmove{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){#marquee .mq{animation:none}}
+.cap{cursor:pointer}.cap:active{box-shadow:var(--sunk)}.cap:focus-visible{outline:1px dotted #fff;outline-offset:1px}
+.win.min .body{display:none}
+.win.max{position:fixed;inset:34px 10px 10px;top:calc(34px + env(safe-area-inset-top,0px));margin:0 auto;max-width:900px;z-index:50;overflow:auto;
+  box-shadow:var(--raised),0 0 0 200vmax rgba(2,5,20,.6)}
+.mutebtn{margin-left:auto}.mutebtn + .themebtn{margin-left:6px}
+.ov{position:fixed;inset:0;z-index:90000;display:grid;place-items:center;background:rgba(2,5,20,.45);padding:14px}
+.ov[hidden]{display:none}
+.dlgwin{background:var(--face);color:var(--ink);padding:4px;width:min(100%,340px);box-shadow:var(--raised),5px 5px 0 rgba(0,0,0,.45);
+  font-family:"VCR OSD Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.dlgbody{display:flex;gap:14px;align-items:center;padding:16px 10px}
+.dlgbody p{margin:0;font-size:13px}
+.eico{flex:none;width:34px;height:34px;border-radius:50%;background:#c4161c;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:700;
+  box-shadow:inset 2px 2px rgba(255,255,255,.4),inset -2px -2px rgba(0,0,0,.4)}
+.dlgbtns{display:flex;justify-content:center;padding:0 0 10px}
+.dlgbtns button{min-width:84px;height:28px;border:0;background:var(--face);color:var(--ink);font:700 13px "VCR OSD Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;cursor:pointer;box-shadow:var(--raised)}
+.dlgbtns button:active{box-shadow:var(--sunk);padding-top:2px}
+.dlgbtns button:focus-visible{outline:2px dotted var(--navy);outline-offset:2px}
+.lbwin{width:min(100%,640px)}
+.lbimg{background:var(--field);box-shadow:var(--sunk);padding:3px}
+.lbimg img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shot{display:flex;flex-direction:column;gap:4px;min-width:0;border:0;padding:0;background:none;font:inherit;font-size:11px;color:var(--ink);text-align:left;cursor:pointer}
+.shot .th{aspect-ratio:4/3;padding:2px;background:var(--face);box-shadow:var(--sunk)}
+.shot .th img{width:100%;height:100%;object-fit:cover;display:block}
+.shot:hover .th,.shot:focus-visible .th{outline:2px solid var(--navy)}
+.shot .cp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs button{font-size:12px;padding-left:5px;padding-right:5px}
+.tabs[data-v="gallery"] button[data-v="gallery"]{top:0;z-index:2;color:var(--ink);padding-bottom:6px}
+:root[data-theme="dark"] .tabs[data-v="gallery"] button[data-v="gallery"]{color:var(--ink)}
+#gallery fieldset:last-child{margin-bottom:0}
+@media (max-width:400px){.tabs button{font-size:11px}}
+@media (max-width:370px){.tabs button{font-size:10px;padding-left:4px;padding-right:4px}}
+#bsod{position:fixed;inset:0;z-index:100000;display:none;overflow:auto;cursor:pointer;background:#0000aa;color:#fff;
+  padding:calc(6vh + env(safe-area-inset-top,0px)) 6vw 6vh;font-family:"VCR OSD Mono",ui-monospace,Consolas,monospace;
+  font-size:clamp(13px,3.4vw,18px);line-height:1.5;text-shadow:none}
+#bsod.on{display:block;animation:bsflash .4s steps(1)}
+#bsod .in{max-width:760px;margin:0 auto;animation:bsshow .01s linear .4s both}
+#bsod h2{display:inline-block;margin:0 0 1.2em;padding:0 .7em;background:#aaa;color:#0000aa;font-weight:400;font-size:inherit}
+#bsod p{margin:0 0 1.1em}
+#bsod .blink{animation:bsblink 1s steps(1) infinite}
+@keyframes bsflash{0%,95%{background:#000}100%{background:#0000aa}}
+@keyframes bsshow{from{opacity:0}to{opacity:1}}
+@keyframes bsblink{50%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="boot" role="presentation" aria-hidden="true">
+  <div class="blue"></div>
+  <div class="frame"><img id="bootimg" alt=""></div>
+  <p class="name" id="bootname"></p>
+  <div class="osd play"><span>PLAY</span><i class="tri"></i></div>
+  <div class="osd sp">SP</div>
+  <div class="osd date" id="bootdate"></div>
+  <canvas id="bootnoise" width="180" height="110"></canvas>
+  <div class="band"></div>
+  <div class="scan"></div>
+</div>
+
+<div id="bg"></div><div id="tint"></div><div id="shade"></div><canvas id="grain"></canvas>
+<div id="marquee" role="marquee" aria-label="Scrolling banner"><div class="mq" id="mq"></div></div>
+
+<main>
+  <div class="win" id="profile">
+    <div class="title"><span id="wtitle">Profile</span><b class="cap">_</b><b class="cap">+</b><b class="cap">x</b></div>
+    <div class="body">
+      <div class="who">
+        <div class="avatar" id="avatar"><img id="avimg" alt=""></div>
+        <h1 id="name"></h1>
+        <button class="themebtn mutebtn" id="mute" type="button"></button>
+        <button class="themebtn" id="theme" type="button"></button>
+      </div>
+      <div class="tabs" id="tabs" data-v="home">
+        <button data-v="home">Home</button>
+        <button data-v="friends">Friends</button>
+        <button data-v="links">Links</button>
+        <button data-v="faves">Favorites</button>
+        <button data-v="visits">Visitors</button>
+        <button data-v="gallery">Gallery</button>
+      </div>
+      <div class="sheet">
+        <section class="view on" id="home">
+          <div class="row2">
+            <fieldset><legend>Age</legend><div class="val big" id="age"></div></fieldset>
+            <fieldset><legend>Birthday</legend><div class="val big" id="bday"></div></fieldset>
+          </div>
+          <fieldset style="margin-top:12px"><legend>About me</legend><div class="val" id="about"></div></fieldset>
+        </section>
+        <section class="view" id="friends">
+          <fieldset><legend>Best friends</legend><div class="list" id="best"></div></fieldset>
+          <fieldset><legend>Friends</legend><div class="list" id="fr"></div></fieldset>
+        </section>
+        <section class="view" id="links">
+          <fieldset><legend>Links</legend><div class="list" id="lk"></div></fieldset>
+        </section>
+        <section class="view" id="faves">
+          <fieldset><legend>Top games</legend><div class="list" id="fv-games"></div></fieldset>
+          <fieldset><legend>Top shows</legend><div class="list" id="fv-shows"></div></fieldset>
+          <fieldset><legend>Top albums</legend><div class="list" id="fv-albums"></div></fieldset>
+          <fieldset><legend>Top artists</legend><div class="list" id="fv-artists"></div></fieldset>
+          <fieldset><legend>Top movies</legend><div class="list" id="fv-movies"></div></fieldset>
+        </section>
+        <section class="view" id="gallery">
+          <fieldset><legend>Photos</legend><div class="gal" id="gal"></div></fieldset>
+        </section>
+        <section class="view" id="visits">
+          <fieldset><legend>Visitor counter</legend>
+            <div class="odo" id="odo" aria-live="polite"></div>
+            <div class="odocap">visits from this device</div>
+          </fieldset>
+          <div class="row2">
+            <fieldset><legend>First visit</legend><div class="val" id="vfirst"></div></fieldset>
+            <fieldset><legend>Last visit</legend><div class="val" id="vlast"></div></fieldset>
+          </div>
+        </section>
+      </div>
+      <div class="status"><span>Ready</span><button class="rbtn" id="replay" type="button">&#9654; Replay intro</button></div>
+    </div>
+  </div>
+
+  <div class="win" id="player">
+    <div class="title"><span>Media Player</span><b class="cap">_</b><b class="cap">+</b><b class="cap">x</b></div>
+    <div class="body">
+      <div class="deck">
+        <div class="art"><img id="art" alt=""></div>
+        <div class="lcd"><b id="song"></b><span id="artist"></span><div class="tm"><span id="cur">0:00</span><span id="dur">0:00</span></div></div>
+      </div>
+      <div class="track" id="track"><i id="prog"></i></div>
+      <div class="ctl"><button id="prev" aria-label="Previous">◀◀</button><button id="pp" aria-label="Play or pause">▶</button><button id="next" aria-label="Next">▶▶</button></div>
+    </div>
+  </div>
+</main>
+
+<div id="dlg" class="ov" hidden>
+  <div class="dlgwin" role="alertdialog" aria-labelledby="dlgt">
+    <div class="title"><span id="dlgt">Error</span><b class="cap" id="dlgx" role="button" tabindex="0" aria-label="Close">x</b></div>
+    <div class="body dlgbody"><div class="eico">X</div><p id="dlgmsg"></p></div>
+    <div class="dlgbtns"><button type="button" id="dlgok">OK</button></div>
+  </div>
+</div>
+<div id="lb" class="ov" hidden>
+  <div class="dlgwin lbwin" role="dialog" aria-labelledby="lbt">
+    <div class="title"><span id="lbt">Photo</span><b class="cap" id="lbx" role="button" tabindex="0" aria-label="Close">x</b></div>
+    <div class="body"><div class="lbimg"><img id="lbimg" alt=""></div></div>
+  </div>
+</div>
+<div id="bsod" role="alertdialog" aria-label="Blue screen error">
+  <div class="in">
+    <h2 id="bsname"></h2>
+    <p>A fatal exception has occurred. Your page has been shut down to prevent damage to your computer.</p>
+    <p>THEME_BUTTON_PRESSED_TOO_MANY_TIMES</p>
+    <p>If this is the first time you have seen this error screen, stop clicking the dark mode button. If it appears again, you probably did not listen.</p>
+    <p>Technical information:</p>
+    <p>*** STOP: 0x0000000A (0x00000010, 0x0000000A, 0x00000001, 0x0A11C100)</p>
+    <p>Click anywhere to continue<span class="blink">_</span></p>
+  </div>
+</div>
+
+<script>
+// ✏️ EDIT THIS — everything on the page comes from here
+const PROFILE = {
+  name: "A11T1",
+  avatar: "avatar.jpg",
+  age: 14,
+  birthday: "11/26",
+  about: "Holy Blue Hour Larp",
+  bestFriends: [
+    { name: "Azhhhhhh", discord: "https://discord.com/users/458376397552091148", bio: "https://azhsbio.vercel.app/" },
+    { name: "Nolan8420", discord: "https://discord.com/users/1294510847175032904", bioText: "I like tame Impala" },
+    { name: "Duckdabro", discord: "https://discord.com/users/927078897122697217", bio: "https://duckdabrostuff.straw.page/" }
+  ],
+  friends: [
+    { name: "Officallennox", discord: "https://discord.com/users/781699358994595853", bioText: "DON’T SEND ME INVITES\n\nJoin my Yeeps’ community world: https://discord.gg/uzYYB6N6fC\n\nCC for ADVR\nGame Mod for TBD\n\nI might have some max low honor from some people.\n\n*" }
+  ],
+  // ✏️ Links tab: icon is one of youtube / music / discord / roblox / spotify / camera / globe. Leave url "" until you have it.
+  links: [
+    { label: "YouTube", icon: "youtube", url: "https://www.youtube.com/@A11T1" },
+    { label: "Spotify", icon: "spotify", url: "https://open.spotify.com/user/31xep4d6tldvi3opt6gjo6kzks4m" },
+    { label: "Discord", icon: "discord", url: "https://discord.com/users/1016825802207268956" },
+    { label: "Roblox", icon: "roblox", url: "https://www.roblox.com/users/878084646/profile" }
+  ],
+  // ✏️ Scrolling banner at the top of the page
+  marquee: "The 2011 Odyssey 9 Disaster, known as the 2011 Jupiter Incident or more simply as the Jupiter Incident was a deadly disaster that took the lives of the four astronauts aboard - Mateo Owen Algo, Forrest Tucker Waldron, Darren Watkins Jr. and Case Baker. It was the ninth mission of the Odyssey Space Program and sought after further contact with life around the Jupiter-Europa area; previously, in Odyssey 8 that ranged from 2007 to 2008, activity suggesting the presence of advanced life in that same area arose but was successfully aborted after such lifeforms were reported to attack bait left by the Odyssey 8 Crew. In the years that followed, a spacecraft - the X-KRK.2011-2012 was built by NASA with improved controls and was set to takeoff in January of 2011 and come back by the time of December 2012, but delays set back the expected takeoff dates to March of 2011 and to come back by early 2013.   ***   Similarly to Odyssey 8, the mission attempted abortion after hostile life - mostly referred to as the Kies were discovered on Europa, the initial destination of the space craft. A risky 'slingshot' was attempted through orbiting Jupiter, planning an escape to Earth, but those same lifeforms were documented and were thought to have attacked the crew, killing 3 out of the 4 members initially before Case Dylan Baker left the craft via an emergency space pod and was never seen again; he was presumed dead in October of 2011. While the mission was largely classified in the days it followed, a large sector of data regarding the incident was released on September 29th, 2011, though some data was classified until November 2026, when much more data was released regarding the incident and when NASA issued an apology for the oversights regarding the crew, somewhat igniting outrage due to a lack of sincerity for those who had died that day on Jupiter.",
+  // ✏️ Gallery tab: photos (src = image file, caption = label)
+  gallery: [
+    { src: "gallery-1.jpg", caption: "Night field" },
+    { src: "gallery-2.jpg", caption: "City lights" },
+    { src: "gallery-3.jpg", caption: "Table cat" }
+  ],
+  // ✏️ Favorites tab: add your picks, best first. Empty lists show "Under construction".
+  favorites: {
+    games: ["Roblox", "Battlefield 6", "Minecraft", "Grand Theft Auto 6", "Pavlov VR"],
+    shows: ["The Boys", "Jujutsu Kaisen", "Breaking Bad"],
+    albums: ["Here Comes the Cowboy", "D>E>A>T>H>M>E>T>A>L", "OK Computer"],
+    artists: ["Suki Waterhouse", "TV Girl", "Arctic Monkeys", "Mac DeMarco", "Duster"],
+    movies: ["Backrooms", "Superman", "Fight Club", "Spider-Man Across the Spiderverse"]
+  },
+
+  tracks: [
+    { title: "rises the moon", artist: "Liana Flores", seconds: 162, src: "rises-the-moon.mp3", art: "cover-1.jpg" },
+    { title: "lying has to stop", artist: "clairo", seconds: 149, src: "lying-has-to-stop.mp3", art: "cover-2.jpg" },
+    { title: "Drift Away - Omnichord", artist: "Trillian", seconds: 193, src: "drift-away-omnichord.mp3", art: "cover-3.jpg" }
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const hues = ["#565A94","#6a6ead","#7a7eb8","#4a4e85","#8b8fc4","#5f639f"];
+const mm = s => Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+document.title = PROFILE.name + " — Profile";
+$("name").textContent = PROFILE.name;
+$("wtitle").textContent = PROFILE.name + " - Profile";
+$("avimg").src = PROFILE.avatar;
+$("age").textContent = PROFILE.age;
+$("bday").textContent = PROFILE.birthday;
+$("about").textContent = PROFILE.about;
+
+// Pixel-art Discord face (inline, no external assets)
+const DISCORD_SVG = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1h8v1h1v7h-1v1H8V9H4v1H2V9H1V2h1z"/><path fill="#c3c3d6" d="M3 4h2v2H3zM7 4h2v2H7z"/><path fill="#0b0d22" d="M3.5 4.5h1v1h-1zM7.5 4.5h1v1h-1z"/><path d="M5 7h2v1H5z" fill="#c3c3d6"/></svg>';
+function fill(id, list, label, cls, off){
+  const box = $(id);
+  list.forEach((f,i)=>{
+    const name = typeof f === "string" ? f : f.name; if(typeof f === "string") f = {name};
+    const n = name;
+    const r = document.createElement("div"); r.className = "f";
+    const a = document.createElement("div"); a.className = "fav"; a.style.setProperty("--c", hues[(i+off)%hues.length]); a.textContent = n.charAt(0).toLowerCase();
+    const s = document.createElement("span"); s.className = "n"; s.textContent = name;
+    const t = document.createElement("span"); t.className = "tag " + cls; t.textContent = label;
+    r.append(a,s);
+    const mk = (url, title, html) => {
+      const el = document.createElement("a"); el.className = "ico"; el.title = title; el.innerHTML = html;
+      el.setAttribute("aria-label", name + " " + title);
+      if(url){ el.href = url; el.target = "_blank"; el.rel = "noopener noreferrer"; }
+      else { el.classList.add("off"); el.setAttribute("aria-disabled", "true"); }
+      return el;
+    };
+    const bioBtn = mk(f.bio, "Bio", "Bio");
+    let note = null;
+    if(f.bioText){
+      bioBtn.classList.remove("off"); bioBtn.removeAttribute("aria-disabled"); bioBtn.setAttribute("role", "button"); bioBtn.tabIndex = 0;
+      note = document.createElement("div"); note.className = "note";
+      f.bioText.split(/(https?:\/\/[^\s]+)/).forEach(part => {
+        if(/^https?:\/\//.test(part)){ const a = document.createElement("a"); a.href = part; a.textContent = part; a.target = "_blank"; a.rel = "noopener noreferrer"; note.append(a); }
+        else note.append(document.createTextNode(part));
+      }); note.hidden = true;
+      const tog = () => { note.hidden = !note.hidden; };
+      bioBtn.onclick = tog; bioBtn.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tog(); } };
+    }
+    r.append(mk(f.discord, "Discord profile", DISCORD_SVG), bioBtn);
+    r.append(t); box.append(r); if(note) box.append(note);
+  });
+}
+fill("best", PROFILE.bestFriends, "Best friend", "b", 0);
+fill("fr", PROFILE.friends, "Friend", "", 3);
+
+// Links tab
+const LINK_ICONS = {
+  discord: '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1h3v1h-3zM7 1h3v1h-3zM1 2h10v1h-10zM0 3h12v1h-12zM0 4h12v1h-12zM0 5h3v1h-3zM5 5h2v1h-2zM9 5h3v1h-3zM0 6h3v1h-3zM5 6h2v1h-2zM9 6h3v1h-3zM0 7h12v1h-12zM0 8h12v1h-12zM1 9h3v1h-3zM8 9h3v1h-3zM2 10h1v1h-1zM9 10h1v1h-1z"/></svg>',
+  roblox: '<img src="roblox.png" alt="">',
+  spotify: '<img src="spotify.png" alt="">',
+  youtube: '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1 2h10v1h-10zM0 3h12v1h-12zM0 4h4v1h-4zM5 4h7v1h-7zM0 5h4v1h-4zM6 5h6v1h-6zM0 6h4v1h-4zM7 6h5v1h-5zM0 7h4v1h-4zM6 7h6v1h-6zM0 8h4v1h-4zM5 8h7v1h-7zM0 9h12v1h-12zM1 10h10v1h-10z"/></svg>',
+  music: '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M4 1h7v1h-7zM4 2h7v1h-7zM4 3h2v1h-2zM10 3h1v1h-1zM4 4h2v1h-2zM10 4h1v1h-1zM4 5h2v1h-2zM10 5h1v1h-1zM4 6h2v1h-2zM8 6h3v1h-3zM1 7h5v1h-5zM7 7h4v1h-4zM0 8h6v1h-6zM7 8h3v1h-3zM0 9h6v1h-6zM1 10h4v1h-4z"/></svg>',
+  camera: '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M4 2h4v1h-4zM0 3h12v1h-12zM0 4h4v1h-4zM8 4h4v1h-4zM0 5h3v1h-3zM4 5h4v1h-4zM9 5h3v1h-3zM0 6h3v1h-3zM4 6h4v1h-4zM9 6h3v1h-3zM0 7h4v1h-4zM8 7h4v1h-4zM0 8h12v1h-12zM0 9h12v1h-12z"/></svg>',
+  globe: '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 0h6v1h-6zM1 1h2v1h-2zM5 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM5 2h2v1h-2zM10 2h1v1h-1zM0 3h1v1h-1zM5 3h2v1h-2zM11 3h1v1h-1zM0 4h12v1h-12zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h1v1h-1zM0 7h12v1h-12zM1 8h1v1h-1zM5 8h2v1h-2zM10 8h1v1h-1zM1 9h2v1h-2zM5 9h2v1h-2zM9 9h2v1h-2zM3 10h6v1h-6z"/></svg>'
+};
+PROFILE.links.forEach(l => {
+  const a = document.createElement("a"); a.className = "lk";
+  a.setAttribute("aria-label", l.label);
+  if(l.url){ a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+  else { a.classList.add("off"); a.setAttribute("aria-disabled", "true"); }
+  const i = document.createElement("span"); i.className = "li"; i.innerHTML = LINK_ICONS[l.icon] || LINK_ICONS.globe;
+  const n = document.createElement("span"); n.className = "n"; n.textContent = l.label;
+  a.append(i, n); $("lk").append(a);
+});
+
+// Dark mode toggle: moon in the normal look, sun while dark mode is on (remembered if storage is available)
+const MOON = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 0h4v1h-4zM2 1h3v1h-3zM1 2h3v1h-3zM1 3h3v1h-3zM0 4h4v1h-4zM0 5h4v1h-4zM0 6h4v1h-4zM9 6h1v1h-1zM0 7h4v1h-4zM8 7h2v1h-2zM1 8h3v1h-3zM7 8h3v1h-3zM1 9h9v1h-9zM2 10h7v1h-7zM3 11h4v1h-4z"/></svg>';
+const SUN = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M5 0h2v1h-2zM1 1h1v1h-1zM5 1h2v1h-2zM10 1h1v1h-1zM4 3h4v1h-4zM3 4h6v1h-6zM0 5h2v1h-2zM3 5h6v1h-6zM10 5h2v1h-2zM0 6h2v1h-2zM3 6h6v1h-6zM10 6h2v1h-2zM3 7h6v1h-6zM4 8h4v1h-4zM1 10h1v1h-1zM5 10h2v1h-2zM10 10h1v1h-1zM5 11h2v1h-2z"/></svg>';
+function setTheme(t, save){
+  const dark = t === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const b = $("theme");
+  b.innerHTML = dark ? SUN : MOON;
+  b.title = b.ariaLabel = dark ? "Switch to light mode" : "Switch to dark mode";
+  if(save){ try{ localStorage.setItem("ui-theme", dark ? "dark" : "light"); }catch(e){} }
+}
+let saved = null; try{ saved = localStorage.getItem("ui-theme"); }catch(e){}
+setTheme(saved === "dark" ? "dark" : "light", false);
+$("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
+
+// Tabs (hash: #home / #friends / #links)
+function show(v){
+  $("tabs").dataset.v = v;
+  ["home","friends","links","faves","visits","gallery"].forEach(x => $(x).classList.toggle("on", x===v));
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if(b) location.hash = b.dataset.v; });
+function route(){ const h = location.hash.slice(1); show(["friends","links","faves","visits","gallery"].includes(h) ? h : "home"); }
+addEventListener("hashchange", route); route();
+
+// Ambience: quiet looping background track (60% quieter than full volume).
+// Starts on the first click/tap/key, stops while the music player is playing, and returns when the music is paused.
+const amb = new Audio("ambience.mp3"); amb.loop = true; amb.volume = 0.4; amb.preload = "auto";
+let ambArmed = false;
+function ambResume(){ if(ambArmed && !playing){ const p = amb.play(); if(p) p.catch(() => {}); } }
+function ambStop(){ amb.pause(); }
+function ambArm(){ ambArmed = true; ambResume(); ["click","keydown","touchend"].forEach(ev => document.removeEventListener(ev, ambArm)); }
+["click","keydown","touchend"].forEach(ev => document.addEventListener(ev, ambArm));
+
+// Music player: real audio; falls back to a visual-only timer if the audio can't load
+let ti = 0, history = [], playing = false, sim = false, t = 0, timer = null;
+const au = new Audio(); au.preload = "metadata";
+const T = () => PROFILE.tracks[ti];
+const dur = () => (!sim && isFinite(au.duration) && au.duration > 0) ? au.duration : T().seconds;
+const pos = () => sim ? t : au.currentTime;
+function draw(){ $("cur").textContent = mm(pos()); $("dur").textContent = mm(dur()); $("prog").style.width = Math.min(100, pos()/dur()*100) + "%"; }
+function icon(){ $("pp").textContent = playing ? "❚❚" : "▶"; }
+function stopSim(){ if(timer){ clearInterval(timer); timer = null; } }
+function startSim(){ stopSim(); timer = setInterval(() => { t += .25; if(t >= T().seconds) next(); else draw(); }, 250); }
+// Turn the embedded data: audio into a Blob URL once (more reliable and seekable than a huge data: URI)
+const blobCache = {};
+function srcOf(t){
+  if(!t.src || t.src.slice(0,5) !== "data:") return t.src;
+  if(blobCache[t.src]) return blobCache[t.src];
+  try{
+    const comma = t.src.indexOf(","), mime = t.src.slice(5, t.src.indexOf(";"));
+    const bin = atob(t.src.slice(comma + 1)), u8 = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return blobCache[t.src] = URL.createObjectURL(new Blob([u8], {type: mime}));
+  }catch(e){ return t.src; }
+}
+function load(autoplay){
+  stopSim(); sim = false; t = 0; au.src = srcOf(T());
+  $("song").textContent = T().title; $("artist").textContent = T().artist; $("art").src = T().art;
+  draw();
+  if(autoplay) play(); else { playing = false; icon(); }
+}
+function play(){
+  playing = true; icon(); ambStop();
+  if(sim){ startSim(); return; }
+  const p = au.play(); if(p) p.catch(err => { if(err.name === "NotAllowedError"){ playing = false; icon(); } });
+}
+function pause(){ playing = false; icon(); if(sim) stopSim(); else au.pause(); ambResume(); }
+function go(i){ ti = i; load(playing); }
+function next(){ history.push(ti); if(history.length > 50) history.shift(); go((ti + 1) % PROFILE.tracks.length); }
+function prev(){ if(history.length) go(history.pop()); else { if(sim) t = 0; else au.currentTime = 0; draw(); } }
+au.addEventListener("timeupdate", draw);
+au.addEventListener("loadedmetadata", draw);
+au.addEventListener("ended", next);
+au.addEventListener("error", () => { if(!sim){ sim = true; $("artist").textContent = T().artist + " (audio failed to load)"; if(playing) startSim(); draw(); } });
+$("pp").onclick = () => playing ? pause() : play();
+$("prev").onclick = prev; $("next").onclick = next;
+$("track").onclick = e => {
+  const r = e.currentTarget.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur();
+  if(sim) t = x; else au.currentTime = x; draw();
+};
+load(false);
+
+// Background photo that drifts toward the mouse
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const bgBox = $("bg");
+let mx = 0, my = 0, gx = 0, gy = 0;
+addEventListener("pointermove", e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; });
+document.addEventListener("mouseleave", () => { mx = 0; my = 0; });
+if(!still) (function drift(){
+  gx += (mx - gx) * .06; gy += (my - gy) * .06;
+  bgBox.style.transform = `translate3d(${(gx*innerWidth*.04).toFixed(1)}px,${(gy*innerHeight*.04).toFixed(1)}px,0)`;
+  requestAnimationFrame(drift);
+})();
+
+// White-only film grain + dust, scratches and streaks
+(function(){
+  const g = document.getElementById("grain"), c = g.getContext("2d");
+  const tile = document.createElement("canvas"); tile.width = tile.height = 200;
+  const tc = tile.getContext("2d"), img = tc.createImageData(200,200), d = img.data;
+  let W, H, scratch = null, last = 0;
+  const R = Math.random;
+  function size(){ W = g.width = innerWidth; H = g.height = innerHeight; }
+  addEventListener("resize", () => { size(); render(); }); size();
+  function render(){
+    for(let i = 0; i < d.length; i += 4){ d[i] = d[i+1] = d[i+2] = 255; d[i+3] = R() < .12 ? R()*28 : 0; }
+    tc.putImageData(img, 0, 0);
+    c.clearRect(0,0,W,H);
+    c.save(); c.translate((R()*200)|0, (R()*200)|0); c.fillStyle = c.createPattern(tile, "repeat"); c.fillRect(-200,-200,W+400,H+400); c.restore();
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // dust specks and tiny hairs
+    const n = R() < .08 ? 1 : 0;
+    for(let i = 0; i < n; i++){
+      const x = R()*W, y = R()*H;
+      c.fillStyle = "rgba(255,255,255," + (.2 + R()*.3).toFixed(2) + ")";
+      if(R() < .65){ c.beginPath(); c.arc(x, y, .6 + R()*1.2, 0, 6.28); c.fill(); }
+      else { c.strokeStyle = c.fillStyle; c.lineWidth = .8; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + R()*10 - 5, y + R()*10, x + R()*20 - 10, y + 6 + R()*14); c.stroke(); }
+    }
+    // thin vertical film scratch, lasts a few frames
+    if(!scratch && R() < .004) scratch = { x: R()*W, y: R()*H*.4, len: H*(.3 + R()*.6), a: .1 + R()*.12, life: 2 + ((R()*3)|0) };
+    if(scratch){
+      c.strokeStyle = "rgba(255,255,255," + scratch.a.toFixed(2) + ")"; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(scratch.x, scratch.y); c.lineTo(scratch.x + R()*2 - 1, scratch.y + scratch.len); c.stroke();
+      if(--scratch.life <= 0) scratch = null;
+    }
+    // faint horizontal streak
+    if(R() < .004){
+      const y = R()*H, x = R()*W, w = 40 + R()*180;
+      c.fillStyle = "rgba(255,255,255," + (.06 + R()*.1).toFixed(2) + ")"; c.fillRect(x, y, w, 1);
+    }
+  }
+  function loop(t){ if(t - last > 83){ last = t; render(); } requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+</script>
+<script>
+// VHS boot screen: plays on load and again from the "Replay intro" button; click or press any key to skip
+const BOOT_HTML = document.getElementById("boot") ? document.getElementById("boot").outerHTML : "";
+let bootBusy = false;
+function playBoot(){
+  let b = document.getElementById("boot");
+  if(!b){
+    if(!BOOT_HTML) return;
+    document.body.insertAdjacentHTML("afterbegin", BOOT_HTML);
+    b = document.getElementById("boot");
+  }
+  bootBusy = true;
+  document.getElementById("bootimg").src = PROFILE.avatar;
+  document.getElementById("bootname").textContent = PROFILE.name;
+  const d = new Date(), M = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  let h = d.getHours(), ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
+  document.getElementById("bootdate").innerHTML = ap + " " + h + ":" + String(d.getMinutes()).padStart(2,"0") + "<br>" + M[d.getMonth()] + ". " + d.getDate() + " " + d.getFullYear();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cv = document.getElementById("bootnoise"), cx = cv.getContext("2d"), im = cx.createImageData(cv.width, cv.height), px = im.data;
+  let alive = true, last = 0;
+  function noise(t){
+    if(!alive) return;
+    if(t - last > 55){
+      last = t;
+      for(let i = 0; i < px.length; i += 4){ const v = (Math.random()*255)|0; px[i] = px[i+1] = px[i+2] = v; px[i+3] = 255; }
+      cx.putImageData(im, 0, 0);
+    }
+    requestAnimationFrame(noise);
+  }
+  if(!reduced) requestAnimationFrame(noise);
+  document.documentElement.style.overflow = "hidden";
+  let done = false;
+  function end(){
+    if(done) return; done = true;
+    b.classList.add("ending");
+    document.documentElement.style.overflow = "";
+    setTimeout(() => b.classList.add("out"), reduced ? 0 : 300);
+    setTimeout(() => { alive = false; b.remove(); bootBusy = false; }, reduced ? 700 : 1000);
+  }
+  b.addEventListener("click", end);
+  addEventListener("keydown", end, {once:true});
+  setTimeout(end, reduced ? 1600 : 5400);
+}
+playBoot();
+document.getElementById("replay").addEventListener("click", () => { if(!bootBusy) playBoot(); });
+</script>
+<script>
+// Favorites tab
+(function(){
+  const sets = {games:"fv-games", shows:"fv-shows", albums:"fv-albums", artists:"fv-artists", movies:"fv-movies"};
+  const fav = PROFILE.favorites || {};
+  Object.keys(sets).forEach(k => {
+    const box = document.getElementById(sets[k]), list = fav[k] || [];
+    if(!list.length){
+      const r = document.createElement("div"); r.className = "f ph";
+      const n = document.createElement("span"); n.className = "n"; n.textContent = "Under construction...";
+      r.append(n); box.append(r); return;
+    }
+    list.forEach((name, i) => {
+      const r = document.createElement("div"); r.className = "f";
+      const a = document.createElement("div"); a.className = "fav"; a.style.setProperty("--c", hues[i % hues.length]); a.textContent = i + 1;
+      const n = document.createElement("span"); n.className = "n"; n.textContent = name;
+      r.append(a, n); box.append(r);
+    });
+  });
+})();
+
+// Visitor counter (counts once per browser session, saved on this device)
+(function(){
+  const fmt = t => new Date(t).toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"});
+  let d = null, prev = null;
+  try{ d = JSON.parse(localStorage.getItem("a11t1-visits") || "null"); }catch(e){}
+  const now = Date.now();
+  if(!d || typeof d.n !== "number") d = {n:0, first:now, last:null};
+  let counted = false; try{ counted = sessionStorage.getItem("a11t1-counted") === "1"; }catch(e){}
+  prev = d.last;
+  if(!counted){
+    d.n += 1; prev = d.last; d.last = now;
+    try{ localStorage.setItem("a11t1-visits", JSON.stringify(d)); sessionStorage.setItem("a11t1-counted", "1"); }catch(e){}
+  }
+  const digits = String(Math.max(d.n, 1)).padStart(6, "0");
+  const odo = document.getElementById("odo");
+  digits.split("").forEach(c => { const b = document.createElement("b"); b.textContent = c; odo.append(b); });
+  document.getElementById("vfirst").textContent = fmt(d.first);
+  document.getElementById("vlast").textContent = prev ? fmt(prev) : "Just now";
+})();
+
+// ---- Sound effects (all synthesized, no audio files). The speaker button mutes these.
+function syncLock(){ document.documentElement.style.overflow = document.querySelector(".win.max,#bsod.on") ? "hidden" : ""; }
+const SFX = (function(){
+  let ac = null, muted = false;
+  try{ muted = localStorage.getItem("a11t1-mute") === "1"; }catch(e){}
+  function ctx(){ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume(); return ac; }
+  function noise(a, secs, pow){ const len = Math.floor(a.sampleRate*secs), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) d[i] = (Math.random()*2 - 1) * Math.pow(1 - i/len, pow); return buf; }
+  function tick(){
+    if(muted) return;
+    try{
+      const a = ctx(), t = a.currentTime;
+      const n = a.createBufferSource(); n.buffer = noise(a, .03, 3);
+      const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 3200; bp.Q.value = .9;
+      const ng = a.createGain(); ng.gain.value = .5; n.connect(bp); bp.connect(ng); ng.connect(a.destination); n.start(t);
+      const o = a.createOscillator(); o.type = "triangle";
+      o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(900, t + .05);
+      const og = a.createGain(); og.gain.setValueAtTime(.18, t); og.gain.exponentialRampToValueAtTime(.001, t + .07);
+      o.connect(og); og.connect(a.destination); o.start(t); o.stop(t + .08);
+    }catch(e){}
+  }
+  function ding(){
+    if(muted) return;
+    try{
+      const a = ctx(), t = a.currentTime;
+      [[660,.22],[990,.1],[1320,.05]].forEach(([f,v]) => {
+        const o = a.createOscillator(); o.type = "sine"; o.frequency.value = f;
+        const g = a.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+        o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .55);
+      });
+    }catch(e){}
+  }
+  function beep(){
+    if(muted) return;
+    try{
+      const a = ctx(), t = a.currentTime, o = a.createOscillator(); o.type = "square"; o.frequency.value = 880;
+      const g = a.createGain(); g.gain.setValueAtTime(.07, t); g.gain.setValueAtTime(.07, t + .16); g.gain.linearRampToValueAtTime(0, t + .18);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .2);
+    }catch(e){}
+  }
+  function crash(){
+    if(muted) return;
+    try{
+      const a = ctx(), t = a.currentTime;
+      const n = a.createBufferSource(); n.buffer = noise(a, .6, 1.5);
+      const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(6000, t); lp.frequency.exponentialRampToValueAtTime(200, t + .6);
+      const ng = a.createGain(); ng.gain.value = .35; n.connect(lp); lp.connect(ng); ng.connect(a.destination); n.start(t);
+      const o = a.createOscillator(); o.type = "sawtooth";
+      o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(45, t + .9);
+      const og = a.createGain(); og.gain.setValueAtTime(.16, t); og.gain.exponentialRampToValueAtTime(.001, t + 1);
+      o.connect(og); og.connect(a.destination); o.start(t); o.stop(t + 1.05);
+    }catch(e){}
+  }
+  return { tick, ding, beep, crash, get muted(){ return muted; },
+    setMuted(v){ muted = !!v; try{ localStorage.setItem("a11t1-mute", muted ? "1" : "0"); }catch(e){} } };
+})();
+addEventListener("click", e => { if(e.target.closest && e.target.closest("#mute")) return; SFX.tick(); }, true);
+addEventListener("contextmenu", () => SFX.tick(), true);
+
+// Mute button
+(function(){
+  const ON = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5zM8 4h1v4H8zM10 3h1v6h-1z"/></svg>';
+  const OFF = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5zM8 4h1v1H8zM10 4h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM10 6h1v1h-1z"/></svg>';
+  const b = document.getElementById("mute");
+  function draw(){ b.innerHTML = SFX.muted ? OFF : ON; b.title = b.ariaLabel = SFX.muted ? "Sound effects: off (click to turn on)" : "Sound effects: on (click to mute)"; }
+  b.addEventListener("click", () => { SFX.setMuted(!SFX.muted); draw(); if(!SFX.muted) SFX.tick(); });
+  draw();
+})();
+
+// Scrolling banner
+(function(){
+  const mq = document.getElementById("mq"), text = PROFILE.marquee || "welcome to my page";
+  function group(n){ const g = document.createElement("div"); g.className = "g"; for(let i = 0; i < n; i++){ const sp = document.createElement("span"); sp.textContent = text; g.append(sp); } return g; }
+  let n = 1, g = group(n); mq.append(g);
+  while(g.getBoundingClientRect().width < innerWidth + 200 && n < 40){ n++; g.append(group(1).firstChild); }
+  mq.append(g.cloneNode(true));
+  mq.style.animationDuration = Math.max(30, Math.round(g.getBoundingClientRect().width / 80)) + "s";
+})();
+
+// Window buttons: _ minimize, + maximize, x close (shows a fake error box)
+(function(){
+  const dlg = document.getElementById("dlg"), msg = document.getElementById("dlgmsg");
+  function openDlg(text){ msg.textContent = text; dlg.hidden = false; SFX.ding(); document.getElementById("dlgok").focus(); }
+  function closeDlg(){ dlg.hidden = true; }
+  ["dlgok","dlgx"].forEach(id => document.getElementById(id).addEventListener("click", closeDlg));
+  dlg.addEventListener("click", e => { if(e.target === dlg) closeDlg(); });
+  document.querySelectorAll(".win").forEach(w => {
+    const caps = w.querySelectorAll(".cap"), names = ["Minimize","Maximize","Close"];
+    const act = [
+      () => { w.classList.remove("max"); w.classList.toggle("min"); syncLock(); },
+      () => { w.classList.remove("min"); w.classList.toggle("max"); syncLock(); },
+      () => openDlg("\u201c" + (w.querySelector(".title span").textContent || "This window") + "\u201d cannot be closed. Nice try, though.")
+    ];
+    caps.forEach((c, i) => {
+      c.setAttribute("role", "button"); c.tabIndex = 0; c.title = names[i]; c.setAttribute("aria-label", names[i]);
+      c.addEventListener("click", act[i]);
+      c.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); act[i](); } });
+    });
+  });
+  ["dlgx","lbx"].forEach(id => { const c = document.getElementById(id); c.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); c.click(); } }); });
+  addEventListener("keydown", e => {
+    if(e.key !== "Escape") return;
+    closeDlg(); document.getElementById("lb").hidden = true;
+    document.querySelectorAll(".win.max").forEach(w => w.classList.remove("max")); syncLock();
+  });
+})();
+
+// Gallery + photo viewer
+(function(){
+  const box = document.getElementById("gal"), lb = document.getElementById("lb");
+  function close(){ lb.hidden = true; }
+  document.getElementById("lbx").addEventListener("click", close);
+  lb.addEventListener("click", e => { if(e.target === lb) close(); });
+  (PROFILE.gallery || []).forEach((g, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "shot";
+    b.setAttribute("aria-label", "Open " + (g.caption || "photo " + (i + 1)));
+    const th = document.createElement("div"); th.className = "th";
+    const im = document.createElement("img"); im.src = g.src; im.alt = g.caption || ""; th.append(im);
+    const c = document.createElement("span"); c.className = "cp"; c.textContent = g.caption || "";
+    b.append(th, c);
+    b.addEventListener("click", () => {
+      document.getElementById("lbimg").src = g.src; document.getElementById("lbimg").alt = g.caption || "";
+      document.getElementById("lbt").textContent = g.caption || "Photo"; lb.hidden = false;
+    });
+    box.append(b);
+  });
+})();
+
+// Blue screen: press the dark/light button 10 times within 10 seconds
+(function(){
+  const bs = document.getElementById("bsod");
+  document.getElementById("bsname").textContent = PROFILE.name;
+  let times = [], beeper = null, firstBeep = null, upAt = 0;
+  function show(){
+    bs.classList.add("on"); syncLock(); upAt = Date.now(); SFX.crash();
+    clearInterval(beeper); clearTimeout(firstBeep);
+    firstBeep = setTimeout(() => { SFX.beep(); beeper = setInterval(SFX.beep, 2200); }, 1100);
+  }
+  function hide(){
+    bs.classList.remove("on"); clearInterval(beeper); clearTimeout(firstBeep); syncLock(); SFX.ding();
+  }
+  document.getElementById("theme").addEventListener("click", () => {
+    const now = Date.now(); times = times.filter(t => now - t <= 10000); times.push(now);
+    if(times.length >= 10){ times = []; show(); }
+  });
+  bs.addEventListener("click", () => { if(bs.classList.contains("on") && Date.now() - upAt > 1500) hide(); });
+})();
+</script>
+</body>
+</html>
